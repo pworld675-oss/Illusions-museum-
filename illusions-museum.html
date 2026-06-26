@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Illusion Museum</title>
+
+  <!-- ===== GOOGLE FONTS - CHANGE THIS to swap typography ===== -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,300;0,400;0,600;1,300&family=Barlow+Condensed:wght@500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ======================================================
+       CSS CUSTOM PROPERTIES (CHANGE THIS to retheme the site)
+    ====================================================== */
+    :root {
+      --navy:       #050d1f;       /* CHANGE THIS: main dark bg */
+      --navy-mid:   #0a1630;       /* CHANGE THIS: section bg variant */
+      --navy-card:  #0f1e3a;       /* CHANGE THIS: card bg */
+      --blue:       #1a6fd4;       /* CHANGE THIS: primary brand blue */
+      --blue-bright:#2e8fff;       /* CHANGE THIS: hover/accent blue */
+      --blue-glow:  #1a6fd440;     /* CHANGE THIS: glow color (rgba) */
+      --white:      #ffffff;
+      --off-white:  #dce8f5;       /* CHANGE THIS: secondary text */
+      --muted:      #7a96b8;       /* CHANGE THIS: muted text */
+      --gold:       #f0c040;       /* CHANGE THIS: accent highlight */
+
+      --font-display:   'Bebas Neue', sans-serif;             /* CHANGE THIS */
+      --font-condensed: 'Barlow Condensed', sans-serif;       /* CHANGE THIS */
+      --font-body:      'Barlow', sans-serif;                 /* CHANGE THIS */
+
+      --nav-height: 72px;
+      --section-pad: 100px 5%;
+      --radius: 4px;
+      --transition: 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--navy);        /* main site background */
+      color: var(--white);
+      font-family: var(--font-body);
+      font-weight: 300;
+      font-size: 16px;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+    img { display: block; max-width: 100%; }
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+
+    /* ===== UTILITY CLASSES ===== */
+    .section-label {          /* small eyebrow text above headings */
+      font-family: var(--font-condensed);
+      font-size: 13px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--blue-bright);
+      margin-bottom: 14px;
+    }
+    .section-title {          /* large section heading */
+      font-family: var(--font-display);
+      font-size: clamp(42px, 6vw, 76px);
+      line-height: 0.95;
+      letter-spacing: 2px;
+      color: var(--white);
+      margin-bottom: 20px;
+    }
+    .section-title span {     /* highlighted word in heading */
+      color: var(--blue-bright);
+    }
+    .section-body {           /* paragraph text beneath headings */
+      font-size: 16px;
+      color: var(--off-white);
+      max-width: 560px;
+      font-weight: 300;
+    }
+    .btn {                    /* primary button style */
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-condensed);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 14px 34px;
+      border-radius: var(--radius);
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-primary {            /* filled blue CTA button */
+      background: var(--blue);
+      color: var(--white);
+    }
+    .btn-primary:hover { background: var(--blue-bright); transform: translateY(-2px); box-shadow: 0 8px 30px var(--blue-glow); }
+    .btn-outline {            /* transparent bordered button */
+      background: transparent;
+      color: var(--white);
+      border: 1.5px solid var(--blue);
+    }
+    .btn-outline:hover { background: var(--blue); border-color: var(--blue); transform: translateY(-2px); }
+
+    /* diagonal decorative separator used between sections */
+    .diagonal-top {
+      position: relative;
+      z-index: 1;
+    }
+    .diagonal-top::before {
+      content: '';
+      position: absolute;
+      top: -50px;
+      left: 0; right: 0;
+      height: 100px;
+      background: inherit;
+      clip-path: polygon(0 100%, 100% 0, 100% 100%);
+      z-index: -1;
+    }
+
+    /* ======================================================
+       NAVIGATION BAR
+    ====================================================== */
+    /* ===== NAVIGATION BAR ===== */
+    .navbar {
+      position: fixed;                    /* sticks to top on scroll */
+      top: 0; left: 0; right: 0;
+      height: var(--nav-height);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5%;
+      background: rgba(5, 13, 31, 0.85); /* CHANGE THIS: nav bg opacity */
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(26, 111, 212, 0.15);
+      transition: var(--transition);
+    }
+    .navbar.scrolled {                    /* darker on scroll */
+      background: rgba(5, 13, 31, 0.98);
+      box-shadow: 0 2px 40px rgba(0,0,0,0.5);
+    }
+
+    /* ===== LOGO PLACEHOLDER - Replace the <img> src with your logo file ===== */
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      height: 48px; /* CHANGE THIS: logo container height */
+    }
+    .nav-logo img {
+      height: 100%;
+      width: auto;
+      object-fit: contain;
+      /* CHANGE THIS: replace src in the HTML below with your actual logo */
+    }
+    /* Fallback text shown if logo image fails or is removed */
+    .nav-logo-fallback {
+      font-family: var(--font-display);
+      font-size: 22px;
+      letter-spacing: 3px;
+      color: var(--white);
+      display: none; /* hidden when img loads */
+    }
+
+    /* desktop nav links */
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+    }
+    .nav-links a {
+      font-family: var(--font-condensed);
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--off-white);
+      transition: color var(--transition);
+      position: relative;
+    }
+    .nav-links a::after {               /* animated underline on hover */
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 1.5px;
+      background: var(--blue-bright);
+      transition: width var(--transition);
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-links a:hover::after { width: 100%; }
+
+    /* ticket button in nav */
+    .nav-ticket {
+      font-family: var(--font-condensed);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 10px 24px;
+      background: var(--blue);
+      color: var(--white);
+      border-radius: var(--radius);
+      transition: var(--transition);
+    }
+    .nav-ticket:hover { background: var(--blue-bright); transform: translateY(-1px); }
+
+    /* hamburger (mobile) */
+    .nav-hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .nav-hamburger span {
+      width: 24px; height: 2px;
+      background: var(--white);
+      border-radius: 2px;
+      transition: var(--transition);
+    }
+
+    /* mobile menu overlay */
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: var(--nav-height); left: 0; right: 0; bottom: 0;
+      background: rgba(5, 13, 31, 0.98);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      z-index: 999;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-family: var(--font-display);
+      font-size: 36px;
+      letter-spacing: 4px;
+      color: var(--white);
+      transition: color var(--transition);
+    }
+    .mobile-menu a:hover { color: var(--blue-bright); }
+
+    /* ======================================================
+       HERO SECTION
+    ====================================================== */
+    /* ===== HERO SECTION ===== */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      padding: 0 5%;
+    }
+
+    /* hero background image - CHANGE THIS src to real hero image */
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background-image: url('https://via.placeholder.com/1920x1080/0a1630/1a6fd4?text=HERO+BACKGROUND+IMAGE');
+      /* CHANGE THIS: swap URL above with your hero background photo */
+      background-size: cover;
+      background-position: center;
+      z-index: 0;
+    }
+    .hero-bg::after {                   /* dark gradient overlay on top of photo */
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        105deg,
+        rgba(5,13,31,0.92) 0%,
+        rgba(5,13,31,0.70) 50%,
+        rgba(5,13,31,0.25) 100%
+      );
+    }
+
+    /* geometric grid overlay for visual texture */
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(26,111,212,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(26,111,212,0.06) 1px, transparent 1px);
+      background-size: 60px 60px;
+      z-index: 1;
+      animation: gridShift 20s linear infinite;
+    }
+    @keyframes gridShift {
+      0%   { background-position: 0 0; }
+      100% { background-position: 60px 60px; }
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 780px;
+      padding-top: calc(var(--nav-height) + 40px);
+    }
+
+    /* animated entrance for hero text */
+    .hero-eyebrow {
+      font-family: var(--font-condensed);
+      font-size: 13px;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      color: var(--blue-bright);
+      margin-bottom: 18px;
+      animation: fadeUp 0.8s ease both;
+    }
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(58px, 9vw, 120px);
+      line-height: 0.9;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+      animation: fadeUp 0.8s 0.15s ease both;
+    }
+    .hero-title em {                    /* italic italicized word in hero title */
+      font-style: normal;
+      color: var(--blue-bright);
+      display: block;
+    }
+    .hero-sub {
+      font-size: 18px;
+      color: var(--off-white);
+      font-weight: 300;
+      margin-bottom: 44px;
+      max-width: 520px;
+      animation: fadeUp 0.8s 0.3s ease both;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      animation: fadeUp 0.8s 0.45s ease both;
+    }
+
+    /* hero stats bar */
+    .hero-stats {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      z-index: 2;
+      background: rgba(10, 22, 48, 0.85);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(26, 111, 212, 0.2);
+      display: flex;
+      justify-content: space-around;
+      padding: 22px 5%;
+    }
+    .hero-stat {
+      text-align: center;
+    }
+    .hero-stat-num {
+      font-family: var(--font-display);
+      font-size: 38px;
+      letter-spacing: 2px;
+      color: var(--blue-bright);
+      display: block;
+    }
+    .hero-stat-label {
+      font-family: var(--font-condensed);
+      font-size: 12px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ======================================================
+       TICKER / MARQUEE STRIP
+    ====================================================== */
+    /* ===== TICKER STRIP ===== */
+    .ticker {
+      background: var(--blue);          /* CHANGE THIS: ticker background color */
+      padding: 12px 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .ticker-track {
+      display: inline-block;
+      animation: ticker 30s linear infinite;
+    }
+    .ticker-track:hover { animation-play-state: paused; }
+    .ticker-item {
+      display: inline-block;
+      font-family: var(--font-condensed);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin: 0 40px;
+      color: var(--white);
+    }
+    .ticker-item .dot {
+      display: inline-block;
+      width: 5px; height: 5px;
+      background: rgba(255,255,255,0.5);
+      border-radius: 50%;
+      margin: 0 20px;
+      vertical-align: middle;
+    }
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ======================================================
+       EXHIBITIONS / ATTRACTIONS SECTION
+    ====================================================== */
+    /* ===== EXHIBITIONS SECTION ===== */
+    .exhibitions {
+      padding: var(--section-pad);
+      padding-bottom: 120px;
+      background: var(--navy);
+    }
+    .exhibitions-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 60px;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+
+    /* 3-column masonry-style grid */
+    .exhibitions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    /* individual exhibition card */
+    .exhibit-card {
+      position: relative;
+      border-radius: 6px;
+      overflow: hidden;
+      cursor: pointer;
+      aspect-ratio: 3 / 4;         /* portrait cards */
+      background: var(--navy-card);
+    }
+    .exhibit-card.wide {
+      grid-column: span 2;          /* first card spans two columns */
+      aspect-ratio: 16 / 9;
+    }
+    .exhibit-card img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+    .exhibit-card:hover img { transform: scale(1.06); }
+
+    /* gradient overlay on card */
+    .exhibit-card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, rgba(5,13,31,0.9) 0%, rgba(5,13,31,0.1) 60%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 28px 24px;
+      transition: var(--transition);
+    }
+    .exhibit-card:hover .exhibit-card-overlay {
+      background: linear-gradient(0deg, rgba(5,13,31,0.95) 0%, rgba(10,30,80,0.4) 60%);
+    }
+    .exhibit-tag {
+      font-family: var(--font-condensed);
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--blue-bright);
+      margin-bottom: 8px;
+    }
+    .exhibit-name {
+      font-family: var(--font-display);
+      font-size: clamp(22px, 3vw, 34px);
+      letter-spacing: 2px;
+      color: var(--white);
+      margin-bottom: 10px;
+    }
+    .exhibit-desc {
+      font-size: 14px;
+      color: var(--off-white);
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height 0.4s ease, opacity 0.3s ease;
+      font-weight: 300;
+    }
+    .exhibit-card:hover .exhibit-desc {
+      max-height: 80px;
+      opacity: 1;
+    }
+    .exhibit-arrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-condensed);
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--blue-bright);
+      margin-top: 12px;
+      opacity: 0;
+      transform: translateX(-8px);
+      transition: var(--transition);
+    }
+    .exhibit-card:hover .exhibit-arrow {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .exhibit-arrow svg { width: 16px; height: 16px; }
+
+    /* ======================================================
+       EXPERIENCE / IMMERSIVE HIGHLIGHTS STRIP
+    ====================================================== */
+    /* ===== EXPERIENCE STRIP (alternating image + text blocks) ===== */
+    .experience {
+      background: var(--navy-mid);
+      padding: var(--section-pad);
+    }
+    .experience-header { text-align: center; margin-bottom: 80px; }
+    .experience-header .section-body { margin: 0 auto; text-align: center; }
+
+    .experience-block {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+      margin-bottom: 100px;
+    }
+    .experience-block:last-child { margin-bottom: 0; }
+    .experience-block.reverse { direction: rtl; } /* flip image left/right */
+    .experience-block.reverse > * { direction: ltr; }
+
+    .experience-img {
+      position: relative;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .experience-img img {
+      width: 100%; height: 420px;
+      object-fit: cover;
+      display: block;
+      /* CHANGE THIS: replace src in HTML with your real exhibit photo */
+    }
+    /* decorative blue frame offset behind image */
+    .experience-img::before {
+      content: '';
+      position: absolute;
+      inset: -14px -14px 14px 14px;
+      border: 1.5px solid var(--blue);
+      border-radius: 6px;
+      z-index: -1;
+      opacity: 0.4;
+    }
+    .experience-img .play-btn {         /* play button overlay (decorative) */
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: var(--transition);
+    }
+    .experience-img:hover .play-btn { opacity: 1; }
+    .play-circle {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      background: rgba(26,111,212,0.85);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .play-circle svg { width: 24px; height: 24px; margin-left: 4px; }
+
+    .experience-text .section-label { margin-bottom: 10px; }
+    .experience-text .section-title { font-size: clamp(32px, 4vw, 52px); margin-bottom: 16px; }
+    .experience-text .section-body { margin-bottom: 28px; }
+    .experience-list {
+      list-style: none;
+      margin-bottom: 36px;
+    }
+    .experience-list li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 15px;
+      color: var(--off-white);
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(26,111,212,0.12);
+    }
+    .experience-list li svg {
+      flex-shrink: 0;
+      width: 18px; height: 18px;
+      color: var(--blue-bright);
+    }
+
+    /* ======================================================
+       TICKET / BOOKING CTA SECTION
+    ====================================================== */
+    /* ===== TICKETS SECTION ===== */
+    .tickets {
+      padding: var(--section-pad);
+      background: var(--navy);
+      position: relative;
+      overflow: hidden;
+    }
+    /* large blurred radial glow behind ticket section */
+    .tickets::before {
+      content: '';
+      position: absolute;
+      top: -200px; left: 50%;
+      transform: translateX(-50%);
+      width: 900px; height: 600px;
+      background: radial-gradient(ellipse, rgba(26,111,212,0.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .tickets-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .tickets-header { text-align: center; margin-bottom: 64px; }
+    .tickets-header .section-body { margin: 0 auto; text-align: center; }
+
+    /* pricing card grid */
+    .ticket-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-bottom: 56px;
+    }
+    .ticket-card {
+      background: var(--navy-card);
+      border: 1px solid rgba(26,111,212,0.18);
+      border-radius: 8px;
+      padding: 40px 32px;
+      display: flex;
+      flex-direction: column;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .ticket-card::after {               /* left accent bar */
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 3px; height: 100%;
+      background: var(--blue);
+      transform: scaleY(0);
+      transform-origin: top;
+      transition: transform 0.4s ease;
+    }
+    .ticket-card:hover { border-color: rgba(46,143,255,0.4); transform: translateY(-4px); }
+    .ticket-card:hover::after { transform: scaleY(1); }
+    .ticket-card.featured {             /* highlighted recommended card */
+      border-color: var(--blue);
+      background: linear-gradient(145deg, #0f2048, #0a1630);
+    }
+    .ticket-card.featured::after { transform: scaleY(1); background: var(--gold); }
+
+    .ticket-badge {                     /* "BEST VALUE" badge */
+      position: absolute;
+      top: 16px; right: 16px;
+      font-family: var(--font-condensed);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: var(--gold);
+      color: var(--navy);
+      padding: 4px 10px;
+      border-radius: 2px;
+      font-weight: 700;
+    }
+    .ticket-type {
+      font-family: var(--font-condensed);
+      font-size: 13px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .ticket-price {
+      font-family: var(--font-display);
+      font-size: 58px;
+      letter-spacing: 2px;
+      color: var(--white);
+      line-height: 1;
+    }
+    .ticket-price sup {                 /* dollar sign */
+      font-size: 24px;
+      vertical-align: top;
+      margin-top: 10px;
+      margin-right: 2px;
+      color: var(--blue-bright);
+    }
+    .ticket-age {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 6px;
+      margin-bottom: 28px;
+    }
+    .ticket-features {
+      flex: 1;
+      margin-bottom: 32px;
+    }
+    .ticket-features li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--off-white);
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .tick { color: var(--blue-bright); font-size: 16px; }
+    .ticket-cta { width: 100%; text-align: center; }
+
+    /* hours + info band */
+    .tickets-info {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: rgba(26,111,212,0.12);
+      border: 1px solid rgba(26,111,212,0.18);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .tickets-info-item {
+      padding: 28px 24px;
+      background: var(--navy-card);
+      text-align: center;
+    }
+    .tickets-info-item svg {
+      width: 28px; height: 28px;
+      color: var(--blue-bright);
+      margin: 0 auto 10px;
+    }
+    .tickets-info-label {
+      font-family: var(--font-condensed);
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .tickets-info-value {
+      font-size: 14px;
+      color: var(--white);
+      font-weight: 400;
+    }
+
+    /* ======================================================
+       ABOUT / STORY SECTION
+    ====================================================== */
+    /* ===== ABOUT SECTION ===== */
+    .about {
+      padding: var(--section-pad);
+      background: var(--navy-mid);
+    }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .about-img-stack {                  /* overlapping photo collage */
+      position: relative;
+      height: 540px;
+    }
+    .about-img-main {
+      position: absolute;
+      top: 0; left: 0;
+      width: 75%; height: 80%;
+      object-fit: cover;
+      border-radius: 6px;
+      /* CHANGE THIS: replace with actual about/museum photo */
+    }
+    .about-img-accent {
+      position: absolute;
+      bottom: 0; right: 0;
+      width: 55%; height: 52%;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 4px solid var(--navy-mid);
+      /* CHANGE THIS: replace with actual accent photo */
+    }
+    .about-img-badge {
+      position: absolute;
+      top: 50%; left: 60%;
+      transform: translate(-50%, -50%);
+      background: var(--blue);
+      border-radius: 50%;
+      width: 120px; height: 120px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      border: 4px solid var(--navy-mid);
+    }
+    .about-img-badge-num {
+      font-family: var(--font-display);
+      font-size: 32px;
+      letter-spacing: 2px;
+      line-height: 1;
+    }
+    .about-img-badge-text {
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.8);
+      max-width: 70px;
+      line-height: 1.3;
+      margin-top: 4px;
+    }
+
+    .about-text .section-title { font-size: clamp(36px, 4.5vw, 58px); margin-bottom: 18px; }
+    .about-text .section-body { margin-bottom: 28px; }
+    .about-quote {
+      border-left: 3px solid var(--blue);
+      padding: 14px 24px;
+      margin: 32px 0;
+      font-style: italic;
+      font-size: 18px;
+      color: var(--off-white);
+      background: rgba(26,111,212,0.06);
+      border-radius: 0 4px 4px 0;
+    }
+    .about-quote cite {
+      display: block;
+      font-style: normal;
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    /* ======================================================
+       GALLERY ROW (horizontal scrolling strip)
+    ====================================================== */
+    /* ===== PHOTO GALLERY STRIP ===== */
+    .gallery-strip {
+      background: var(--navy);
+      padding: 0;
+      overflow: hidden;
+    }
+    .gallery-track {
+      display: flex;
+      gap: 4px;
+      animation: galleryScroll 40s linear infinite;
+      width: max-content;
+    }
+    .gallery-track:hover { animation-play-state: paused; }
+    .gallery-track img {
+      height: 260px;
+      width: auto;
+      object-fit: cover;
+      flex-shrink: 0;
+      transition: filter 0.3s;
+      /* CHANGE THIS: replace with real gallery photos */
+    }
+    .gallery-track img:hover { filter: brightness(1.15); }
+    @keyframes galleryScroll {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ======================================================
+       VISIT INFORMATION SECTION
+    ====================================================== */
+    /* ===== VISIT INFO SECTION ===== */
+    .visit {
+      padding: var(--section-pad);
+      background: var(--navy-mid);
+    }
+    .visit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: start;
+    }
+    .visit-map {
+      border-radius: 6px;
+      overflow: hidden;
+      height: 380px;
+      background: var(--navy-card);
+      border: 1px solid rgba(26,111,212,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+      color: var(--muted);
+    }
+    .visit-map svg { width: 48px; height: 48px; color: var(--blue); }
+    /* CHANGE THIS: replace the .visit-map div with a real <iframe> Google Maps embed */
+
+    .visit-info-blocks { display: flex; flex-direction: column; gap: 32px; }
+    .visit-block {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+    }
+    .visit-block-icon {
+      flex-shrink: 0;
+      width: 48px; height: 48px;
+      background: rgba(26,111,212,0.12);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .visit-block-icon svg { width: 22px; height: 22px; color: var(--blue-bright); }
+    .visit-block-title {
+      font-family: var(--font-condensed);
+      font-size: 13px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--blue-bright);
+      margin-bottom: 6px;
+    }
+    .visit-block-text {
+      font-size: 15px;
+      color: var(--off-white);
+      line-height: 1.7;
+    }
+
+    /* ======================================================
+       NEWSLETTER / EMAIL CTA BAND
+    ====================================================== */
+    /* ===== NEWSLETTER SECTION ===== */
+    .newsletter {
+      background: var(--blue);          /* CHANGE THIS: newsletter band color */
+      padding: 60px 5%;
+      text-align: center;
+    }
+    .newsletter h2 {
+      font-family: var(--font-display);
+      font-size: clamp(30px, 4vw, 52px);
+      letter-spacing: 3px;
+      margin-bottom: 12px;
+    }
+    .newsletter p {
+      font-size: 16px;
+      margin-bottom: 32px;
+      opacity: 0.85;
+    }
+    .newsletter-form {
+      display: flex;
+      max-width: 500px;
+      margin: 0 auto;
+      gap: 0;
+    }
+    .newsletter-form input {
+      flex: 1;
+      padding: 14px 20px;
+      font-family: var(--font-body);
+      font-size: 15px;
+      border: none;
+      outline: none;
+      background: rgba(255,255,255,0.15);
+      color: var(--white);
+      border-radius: var(--radius) 0 0 var(--radius);
+    }
+    .newsletter-form input::placeholder { color: rgba(255,255,255,0.6); }
+    .newsletter-form button {
+      padding: 14px 28px;
+      font-family: var(--font-condensed);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: var(--navy);
+      color: var(--white);
+      border: none;
+      cursor: pointer;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      transition: var(--transition);
+    }
+    .newsletter-form button:hover { background: var(--navy-mid); }
+
+    /* ======================================================
+       FOOTER
+    ====================================================== */
+    /* ===== FOOTER ===== */
+    .footer {
+      background: #020810;             /* CHANGE THIS: footer background */
+      border-top: 1px solid rgba(26,111,212,0.15);
+      padding: 72px 5% 36px;
+    }
+    .footer-main {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1.2fr;
+      gap: 48px;
+      margin-bottom: 56px;
+    }
+
+    /* ===== LOGO PLACEHOLDER IN FOOTER - Replace <img> src with actual logo ===== */
+    .footer-brand {}
+    .footer-logo {
+      height: 52px; /* CHANGE THIS: footer logo height */
+      width: auto;
+      margin-bottom: 20px;
+      /* CHANGE THIS: replace src in HTML with your real logo file */
+    }
+    .footer-tagline {
+      font-size: 14px;
+      color: var(--muted);
+      max-width: 260px;
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+    .footer-social {
+      display: flex;
+      gap: 12px;
+    }
+    .social-icon {
+      width: 38px; height: 38px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; justify-content: center;
+      transition: var(--transition);
+    }
+    .social-icon:hover { background: var(--blue); border-color: var(--blue); }
+    .social-icon svg { width: 16px; height: 16px; }
+
+    .footer-col-title {
+      font-family: var(--font-condensed);
+      font-size: 12px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--blue-bright);
+      margin-bottom: 20px;
+    }
+    .footer-col ul { display: flex; flex-direction: column; gap: 12px; }
+    .footer-col ul li a {
+      font-size: 14px;
+      color: var(--muted);
+      transition: color var(--transition);
+    }
+    .footer-col ul li a:hover { color: var(--white); }
+
+    /* footer contact column */
+    .footer-contact-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .footer-contact-item svg {
+      flex-shrink: 0;
+      width: 16px; height: 16px;
+      color: var(--blue-bright);
+      margin-top: 3px;
+    }
+    .footer-contact-item p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding-top: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer-copy {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .footer-copy a { color: var(--blue-bright); }
+    .footer-legal {
+      display: flex;
+      gap: 24px;
+    }
+    .footer-legal a {
+      font-size: 13px;
+      color: var(--muted);
+      transition: color var(--transition);
+    }
+    .footer-legal a:hover { color: var(--white); }
+
+    /* ======================================================
+       SCROLL-TO-TOP BUTTON
+    ====================================================== */
+    /* ===== SCROLL TO TOP BUTTON ===== */
+    .scroll-top {
+      position: fixed;
+      bottom: 32px; right: 32px;
+      width: 44px; height: 44px;
+      background: var(--blue);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: var(--transition);
+      z-index: 500;
+      border: none;
+    }
+    .scroll-top.visible { opacity: 1; pointer-events: all; }
+    .scroll-top:hover { background: var(--blue-bright); transform: translateY(-3px); }
+    .scroll-top svg { width: 18px; height: 18px; }
+
+    /* ======================================================
+       RESPONSIVE BREAKPOINTS
+    ====================================================== */
+    @media (max-width: 1024px) {
+      .exhibitions-grid { grid-template-columns: 1fr 1fr; }
+      .exhibit-card.wide { grid-column: span 2; }
+      .ticket-grid { grid-template-columns: 1fr; max-width: 440px; margin: 0 auto 56px; }
+      .tickets-info { grid-template-columns: repeat(2, 1fr); }
+      .footer-main { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      :root { --section-pad: 72px 5%; }
+      .nav-links, .nav-ticket { display: none; }
+      .nav-hamburger { display: flex; }
+      .exhibitions-grid { grid-template-columns: 1fr; }
+      .exhibit-card.wide { grid-column: span 1; aspect-ratio: 16/9; }
+      .experience-block, .experience-block.reverse { grid-template-columns: 1fr; direction: ltr; }
+      .about-grid, .visit-grid { grid-template-columns: 1fr; }
+      .about-img-stack { height: 340px; }
+      .hero-stats { flex-wrap: wrap; gap: 20px; }
+      .footer-main { grid-template-columns: 1fr; gap: 36px; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+      .newsletter-form { flex-direction: column; }
+      .newsletter-form input { border-radius: var(--radius); }
+      .newsletter-form button { border-radius: var(--radius); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== NAVIGATION BAR ===== -->
+  <nav class="navbar" id="navbar">
+
+    <!-- ===== LOGO PLACEHOLDER - Drop your logo image src here ===== -->
+    <a href="#" class="nav-logo">
+      <!-- CHANGE THIS: replace the src below with your actual logo file path -->
+      <img src="/mnt/user-data/uploads/the_illusion_museum_3d_logo_transparent.png"
+           alt="The Illusion Museum"
+           onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+      <span class="nav-logo-fallback">THE ILLUSION MUSEUM</span>
+    </a>
+
+    <!-- Desktop navigation links -->
+    <ul class="nav-links">
+      <li><a href="#exhibitions">Exhibitions</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#tickets">Tickets</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#visit">Visit</a></li>
+    </ul>
+
+    <!-- Book tickets button (desktop) -->
+    <a href="#tickets" class="nav-ticket">Book Tickets</a>
+
+    <!-- Hamburger toggle (mobile) -->
+    <div class="nav-hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <!-- ===== MOBILE MENU OVERLAY ===== -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#exhibitions" onclick="toggleMenu()">Exhibitions</a>
+    <a href="#experience" onclick="toggleMenu()">Experience</a>
+    <a href="#tickets"    onclick="toggleMenu()">Tickets</a>
+    <a href="#about"      onclick="toggleMenu()">About</a>
+    <a href="#visit"      onclick="toggleMenu()">Visit</a>
+    <a href="#tickets" class="btn btn-primary" onclick="toggleMenu()">Book Tickets</a>
+  </div>
+
+  <!-- ===== HERO SECTION ===== -->
+  <section class="hero" id="hero">
+    <!-- CHANGE THIS: hero background image (swap URL in .hero-bg in CSS, or override inline below) -->
+    <div class=""
+         style="background-image: url('/mnt/user-data/uploads/IMG_4950.jpg');">
+      <!-- overlay handled by ::after pseudo-element -->
+    </div>
+
+    <!-- animated grid overlay -->
+    <div class="" aria-hidden="true"></div>
+
+    <!-- hero text content -->
+    <div class="hero-content">
+      <p class="hero-eyebrow">Welcome to the fine line between</p>
+
+      <h1 class="hero-title">
+        Real &amp;
+        <em>Unreal.</em>
+      </h1>
+
+      <!-- CHANGE THIS: hero subtitle text -->
+      <p class="hero-sub">
+        Step into a world where your senses deceive you. Over 40 mind-bending
+        exhibitions designed to challenge everything you think you know.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#tickets" class="btn btn-primary">
+          <!-- book icon -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M15 5v2M15 11v2M15 17v2M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2z"/></svg>
+          Get Tickets
+        </a>
+        <a href="#exhibitions" class="btn btn-outline">Explore Exhibitions</a>
+      </div>
+    </div>
+
+    <!-- hero stat strip -->
+    <div class="hero-stats" aria-label="Museum statistics">
+      <div class="hero-stat">
+        <span class="hero-stat-num">40+</span>
+        <span class="hero-stat-label">Exhibitions</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">500K+</span>
+        <span class="hero-stat-label">Visitors</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">3</span>
+        <span class="hero-stat-label">Floors</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">4.9★</span>
+        <span class="hero-stat-label">Rated</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TICKER STRIP ===== -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <!-- duplicate items so scroll loops seamlessly -->
+      <span class="ticker-item">Infinity Room <span class="dot"></span></span>
+      <span class="ticker-item">Tilted Room <span class="dot"></span></span>
+      <span class="ticker-item">Ames Room <span class="dot"></span></span>
+      <span class="ticker-item">Upside Down House <span class="dot"></span></span>
+      <span class="ticker-item">Anti-Gravity <span class="dot"></span></span>
+      <span class="ticker-item">Vortex Tunnel <span class="dot"></span></span>
+      <span class="ticker-item">Levitation Platform <span class="dot"></span></span>
+      <span class="ticker-item">Hologram Gallery <span class="dot"></span></span>
+      <!-- duplicates for seamless loop -->
+      <span class="ticker-item">Infinity Room <span class="dot"></span></span>
+      <span class="ticker-item">Tilted Room <span class="dot"></span></span>
+      <span class="ticker-item">Ames Room <span class="dot"></span></span>
+      <span class="ticker-item">Upside Down House <span class="dot"></span></span>
+      <span class="ticker-item">Anti-Gravity <span class="dot"></span></span>
+      <span class="ticker-item">Vortex Tunnel <span class="dot"></span></span>
+      <span class="ticker-item">Levitation Platform <span class="dot"></span></span>
+      <span class="ticker-item">Hologram Gallery <span class="dot"></span></span>
+    </div>
+  </div>
+
+  <!-- ===== EXHIBITIONS SECTION ===== -->
+  <section class="exhibitions" id="exhibitions">
+    <div class="exhibitions-header">
+      <div>
+        <p class="section-label">What awaits you</p>
+        <!-- CHANGE THIS: section heading text -->
+        <h2 class="section-title">Our <span>Exhibitions</span></h2>
+      </div>
+      <a href="#tickets" class="btn btn-outline">View All</a>
+    </div>
+
+    <!-- Exhibition card grid -->
+    <!-- CHANGE THIS: replace each img src with real exhibit photos -->
+    <div class="exhibitions-grid">
+
+      <!-- Featured wide card -->
+      <article class="exhibit-card wide">
+        <img src="/mnt/user-data/uploads/IMG_4950.jpg" alt="Tilted Room" loading="lazy" />
+        <div class="exhibit-card-overlay">
+          <span class="exhibit-tag">Featured</span>
+          <h3 class="exhibit-name">Tilted Room</h3>
+          <p class="exhibit-desc">
+            Gravity becomes a suggestion. Your sense of balance is tested in our iconic tilted architecture.
+          </p>
+          <a href="#tickets" class="exhibit-arrow">
+            Explore
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- Exhibit card 2 -->
+      <article class="exhibit-card">
+        <img src="/mnt/user-data/uploads/IMG_5001.jpg" alt="Levitation Platform" loading="lazy" />
+        <div class="exhibit-card-overlay">
+          <span class="exhibit-tag">Interactive</span>
+          <h3 class="exhibit-name">Levitation Platform</h3>
+          <p class="exhibit-desc">Stand above the infinite and appear to float mid-air.</p>
+          <a href="#tickets" class="exhibit-arrow">
+            Explore
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- Exhibit card 3 -->
+      <article class="exhibit-card">
+        <img src="/mnt/user-data/uploads/IMG_4960.jpg" alt="Upside Down House" loading="lazy" />
+        <div class="exhibit-card-overlay">
+          <span class="exhibit-tag">Photo Worthy</span>
+          <h3 class="exhibit-name">Upside Down House</h3>
+          <p class="exhibit-desc">Defy physics in a room designed to turn your world on its head.</p>
+          <a href="#tickets" class="exhibit-arrow">
+            Explore
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- Exhibit card 4 -->
+      <article class="exhibit-card">
+        <img src="/mnt/user-data/uploads/IMG_4949.jpg" alt="Ames Room" loading="lazy" />
+        <div class="exhibit-card-overlay">
+          <span class="exhibit-tag">Mind Bending</span>
+          <h3 class="exhibit-name">Ames Room</h3>
+          <p class="exhibit-desc">Watch as people appear to shrink and grow before your eyes.</p>
+          <a href="#tickets" class="exhibit-arrow">
+            Explore
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- Exhibit card 5 -->
+      <article class="exhibit-card">
+        <img src="/mnt/user-data/uploads/IMG_4944.jpg" alt="Infinity Room" loading="lazy" />
+        <div class="exhibit-card-overlay">
+          <span class="exhibit-tag">Immersive</span>
+          <h3 class="exhibit-name">Infinity Room</h3>
+          <p class="exhibit-desc">Endless reflections pull you into a boundless universe of light.</p>
+          <a href="#tickets" class="exhibit-arrow">
+            Explore
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ===== EXPERIENCE SECTION (alternating blocks) ===== -->
+  <section class="experience" id="experience">
+    <div class="experience-header">
+      <p class="section-label">Why visit us</p>
+      <!-- CHANGE THIS: experience section heading -->
+      <h2 class="section-title">An Experience <span>Unlike Any Other</span></h2>
+      <p class="section-body">
+        The Illusion Museum is not just a place to visit — it's an experience that
+        changes the way you see the world forever.
+      </p>
+    </div>
+
+    <!-- Block 1: image left, text right -->
+    <div class="experience-block">
+      <div class="experience-img">
+        <!-- CHANGE THIS: replace src with real experience photo -->
+        <img src="/mnt/user-data/uploads/IMG_4935.jpg" alt="Interactive exhibits" loading="lazy" />
+        <div class="play-btn">
+          <div class="play-circle">
+            <svg viewBox="0 0 24 24" fill="white" width="24" height="24"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="experience-text">
+        <p class="section-label">Fully Interactive</p>
+        <!-- CHANGE THIS: block heading and body -->
+        <h3 class="section-title">Get Inside the <span>Illusion</span></h3>
+        <p class="section-body">
+          Every exhibit is built for participation. Jump, pose, and become part
+          of the art. Our spaces are designed specifically for unforgettable photography.
+        </p>
+        <ul class="experience-list">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            40+ hands-on interactive exhibits
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Perfect for all ages
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Guided explanations at every station
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            New exhibits added quarterly
+          </li>
+        </ul>
+        <a href="#tickets" class="btn btn-primary">Plan Your Visit</a>
+      </div>
+    </div>
+
+    <!-- Block 2: text left, image right (reversed) -->
+    <div class="experience-block reverse">
+      <div class="experience-img">
+        <!-- CHANGE THIS: replace src with real experience photo -->
+        <img src="/mnt/user-data/uploads/IMG_4926.jpg" alt="Science of illusions" loading="lazy" />
+      </div>
+      <div class="experience-text">
+        <p class="section-label">Learn While You Play</p>
+        <!-- CHANGE THIS: second block heading and body -->
+        <h3 class="section-title">The <span>Science</span> of Perception</h3>
+        <p class="section-body">
+          Every exhibit is grounded in real neuroscience. Understand how your brain
+          constructs reality and why it can be fooled so brilliantly.
+        </p>
+        <ul class="experience-list">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Educational panels at every exhibit
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Curated by neuroscience experts
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            School &amp; group programs available
+          </li>
+        </ul>
+        <a href="#about" class="btn btn-outline">Learn More</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PHOTO GALLERY STRIP ===== -->
+  <!-- This auto-scrolling strip displays a horizontal reel of museum photos -->
+  <!-- CHANGE THIS: add/remove <img> tags to customize the gallery -->
+  <div class="gallery-strip" aria-hidden="true">
+    <div class="gallery-track">
+      <img src="/mnt/user-data/uploads/IMG_5001.jpg"  alt="" />
+      <img src="/mnt/user-data/uploads/IMG_4960.jpg"  alt="" />
+      <img src="/mnt/user-data/uploads/IMG_4950.jpg"  alt="" />
+      <img src="/mnt/user-data/uploads/IMG_4949.jpg"  alt="" />
+      <img src="/mnt/user-data/uploads/IMG_4944.jpg"  alt="" />
+      <img src="/mnt/user-data/uploads/IMG_4935.jpg"  alt="" />
+      <img src="/mnt/user-data/uploads/IMG_4926.jpg"  alt="" />
+      <img src="/mnt/user-data/uploads/IMG_4924.jpg"  alt="" />
+      <img src="/mnt/user-data/uploads/IMG_4922.jpg"  alt="" />
+      <!-- duplicated for seamless loop -->
+      <img src="/mnt/user-data/uploads/IMG_5001.jpg"  alt="" />
+      <img src="/mnt/user-data/uploads/IMG_4960.jpg"  alt="" />
+      <img src="/mnt/user-data/uploads/IMG_4950.jpg"  alt="" />
+      <img src="/mnt/user-data/uploads/IMG_4949.jpg"  alt="" />
+      <img src="/mnt/user-data/uploads/IMG_4944.jpg"  alt="" />
+      <img src="/mnt/user-data/uploads/IMG_4935.jpg"  alt="" />
+      <img src="/mnt/user-data/uploads/IMG_4926.jpg"  alt="" />
+      <img src="/mnt/user-data/uploads/IMG_4924.jpg"  alt="" />
+      <img src="/mnt/user-data/uploads/IMG_4922.jpg"  alt="" />
+    </div>
+  </div>
+
+  <!-- ===== TICKETS SECTION ===== -->
+  <section class="tickets" id="tickets">
+    <div class="tickets-inner">
+      <div class="tickets-header">
+        <p class="section-label">Come see us</p>
+        <!-- CHANGE THIS: tickets section heading -->
+        <h2 class="section-title">Get Your <span>Tickets</span></h2>
+        <p class="section-body">
+          Choose the pass that's right for you. All tickets include full access
+          to every exhibition and interactive experience.
+        </p>
+      </div>
+
+      <!-- Pricing cards -->
+      <!-- CHANGE THIS: update prices, age ranges, and included features -->
+      <div class="ticket-grid">
+
+        <!-- Child ticket -->
+        <div class="ticket-card">
+          <p class="ticket-type">Child</p>
+          <div class="ticket-price"><sup>$</sup>18</div>
+          <p class="ticket-age">Ages 4–12 · Under 4 FREE</p>
+          <ul class="ticket-features">
+            <li><span class="tick">✓</span> Full museum access</li>
+            <li><span class="tick">✓</span> Guided audio tour</li>
+            <li><span class="tick">✓</span> Interactive exhibits</li>
+            <li><span class="tick">✓</span> 1 souvenir photo print</li>
+          </ul>
+          <a href="#" class="btn btn-outline ticket-cta">Buy Child Ticket</a>
+        </div>
+
+        <!-- Adult ticket (featured) -->
+        <div class="ticket-card featured">
+          <span class="ticket-badge">Best Value</span>
+          <p class="ticket-type">Adult</p>
+          <div class="ticket-price"><sup>$</sup>28</div>
+          <p class="ticket-age">Ages 13+</p>
+          <ul class="ticket-features">
+            <li><span class="tick">✓</span> Full museum access</li>
+            <li><span class="tick">✓</span> Guided audio tour</li>
+            <li><span class="tick">✓</span> Interactive exhibits</li>
+            <li><span class="tick">✓</span> 2 souvenir photo prints</li>
+            <li><span class="tick">✓</span> Digital photo gallery</li>
+          </ul>
+          <a href="#" class="btn btn-primary ticket-cta">Buy Adult Ticket</a>
+        </div>
+
+        <!-- Group / family ticket -->
+        <div class="ticket-card">
+          <p class="ticket-type">Family / Group</p>
+          <div class="ticket-price"><sup>$</sup>80</div>
+          <p class="ticket-age">2 Adults + 2 Children</p>
+          <ul class="ticket-features">
+            <li><span class="tick">✓</span> Full museum access</li>
+            <li><span class="tick">✓</span> Priority entry</li>
+            <li><span class="tick">✓</span> Private guided tour</li>
+            <li><span class="tick">✓</span> Unlimited photo prints</li>
+            <li><span class="tick">✓</span> Exclusive gift bag</li>
+          </ul>
+          <a href="#" class="btn btn-outline ticket-cta">Buy Family Ticket</a>
+        </div>
+
+      </div>
+
+      <!-- Hours / location info band -->
+      <!-- CHANGE THIS: update open hours, address, phone, parking info -->
+      <div class="tickets-info">
+        <div class="tickets-info-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <p class="tickets-info-label">Hours</p>
+          <p class="tickets-info-value">Mon–Fri 10am–7pm<br>Sat–Sun 9am–9pm</p>
+        </div>
+        <div class="tickets-info-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <p class="tickets-info-label">Location</p>
+          <!-- CHANGE THIS: update address -->
+          <p class="tickets-info-value">123 Illusion Ave<br>New York, NY 10001</p>
+        </div>
+        <div class="tickets-info-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <p class="tickets-info-label">Phone</p>
+          <!-- CHANGE THIS: update phone number -->
+          <p class="tickets-info-value">+1 (212) 555-0180</p>
+        </div>
+        <div class="tickets-info-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          <p class="tickets-info-label">Parking</p>
+          <p class="tickets-info-value">Validated parking<br>available nearby</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== ABOUT SECTION ===== -->
+  <section class="about" id="about">
+    <div class="about-grid">
+
+      <!-- Stacked image composition -->
+      <div class="about-img-stack">
+        <!-- CHANGE THIS: replace both img src with actual museum photos -->
+        <img class="about-img-main"  src="/mnt/user-data/uploads/IMG_4924.jpg" alt="Museum interior" loading="lazy" />
+        <img class="about-img-accent" src="/mnt/user-data/uploads/IMG_4922.jpg" alt="Exhibition detail" loading="lazy" />
+        <div class="about-img-badge">
+          <!-- CHANGE THIS: update year or stat -->
+          <span class="about-img-badge-num">2019</span>
+          <span class="about-img-badge-text">Est. New York</span>
+        </div>
+      </div>
+
+      <div class="about-text">
+        <p class="section-label">Our story</p>
+        <!-- CHANGE THIS: about section heading and body -->
+        <h2 class="section-title">Where Reality <span>Bends</span></h2>
+        <p class="section-body">
+          The Illusion Museum was founded with one purpose: to remind people that the
+          world is stranger and more wonderful than it appears. We believe curiosity
+          is the most human trait there is.
+        </p>
+
+        <!-- pull quote -->
+        <blockquote class="about-quote">
+          <!-- CHANGE THIS: update quote text and attribution -->
+          "We don't create illusions — we reveal the illusions you already live in."
+          <cite>— Founders, The Illusion Museum</cite>
+        </blockquote>
+
+        <p class="section-body">
+          From optical art to perceptual science, every corner of our museum is designed
+          to spark wonder, trigger laughter, and make you question everything. Come see
+          what your brain has been hiding from you.
+        </p>
+
+        <br />
+        <a href="#tickets" class="btn btn-primary" style="margin-top: 20px;">Book Now</a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== VISIT INFO SECTION ===== -->
+  <section class="visit" id="visit">
+    <div style="margin-bottom: 56px;">
+      <p class="section-label">Plan your trip</p>
+      <h2 class="section-title">Find <span>Us</span></h2>
+    </div>
+    <div class="visit-grid">
+
+      <!-- Map placeholder -->
+      <!-- CHANGE THIS: replace this div with a real Google Maps iframe embed -->
+      <div class="visit-map">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <p style="font-size:14px; text-align:center; max-width:220px;">
+          <!-- CHANGE THIS: paste Google Maps iframe here -->
+          Replace this block with a Google Maps embed for<br/>
+          <strong style="color:var(--blue-bright);">123 Illusion Ave, New York</strong>
+        </p>
+      </div>
+
+      <!-- Contact / visit info blocks -->
+      <div class="visit-info-blocks">
+
+        <div class="visit-block">
+          <div class="visit-block-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <div>
+            <p class="visit-block-title">Address</p>
+            <!-- CHANGE THIS: update address -->
+            <p class="visit-block-text">123 Illusion Avenue, Floor 2<br>New York, NY 10001, USA</p>
+          </div>
+        </div>
+
+        <div class="visit-block">
+          <div class="visit-block-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div>
+            <p class="visit-block-title">Opening Hours</p>
+            <!-- CHANGE THIS: update hours -->
+            <p class="visit-block-text">
+              Monday – Friday: 10:00 AM – 7:00 PM<br>
+              Saturday – Sunday: 9:00 AM – 9:00 PM<br>
+              <span style="color:var(--muted); font-size:13px;">Last entry 1 hour before closing</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="visit-block">
+          <div class="visit-block-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </div>
+          <div>
+            <p class="visit-block-title">Contact</p>
+            <!-- CHANGE THIS: update contact details -->
+            <p class="visit-block-text">
+              hello@theilllusionmuseum.com<br>
+              +1 (212) 555-0180
+            </p>
+          </div>
+        </div>
+
+        <div class="visit-block">
+          <div class="visit-block-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+          </div>
+          <div>
+            <p class="visit-block-title">Getting Here</p>
+            <!-- CHANGE THIS: update transport info -->
+            <p class="visit-block-text">
+              Subway: A/C/E to 34th St – Penn Station<br>
+              Bus: M34, M16<br>
+              Parking: Available at 101 Illusion St garage
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== NEWSLETTER SECTION ===== -->
+  <section class="newsletter">
+    <!-- CHANGE THIS: update newsletter heading and subtext -->
+    <h2>Stay in the Loop</h2>
+    <p>New exhibitions, special events, and exclusive offers — straight to your inbox.</p>
+    <form class="newsletter-form" onsubmit="handleNewsletter(event)">
+      <!-- CHANGE THIS: wire up to your email service (Mailchimp, etc.) -->
+      <input type="email" placeholder="Enter your email address" required aria-label="Email address" />
+      <button type="submit">Subscribe</button>
+    </form>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="footer-main">
+
+      <!-- Brand column -->
+      <div class="footer-brand">
+        <!-- ===== LOGO PLACEHOLDER IN FOOTER - Replace img src ===== -->
+        <!-- CHANGE THIS: replace src with actual logo path -->
+        <img class="footer-logo"
+             src="/mnt/user-data/uploads/the_illusion_museum_3d_logo_transparent.png"
+             alt="The Illusion Museum"
+             onerror="this.style.display='none'" />
+
+        <p class="footer-tagline">
+          <!-- CHANGE THIS: footer tagline -->
+          Where the line between real and unreal disappears. Come see the world
+          differently, one exhibit at a time.
+        </p>
+
+        <!-- Social icons -->
+        <!-- CHANGE THIS: update href values to real social media URLs -->
+        <div class="footer-social">
+          <!-- Instagram -->
+          <a href="#" class="social-icon" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </a>
+          <!-- Facebook -->
+          <a href="#" class="social-icon" aria-label="Facebook">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+          </a>
+          <!-- TikTok -->
+          <a href="#" class="social-icon" aria-label="TikTok">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
+          </a>
+          <!-- YouTube -->
+          <a href="#" class="social-icon" aria-label="YouTube">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-1.95C18.88 4 12 4 12 4s-6.88 0-8.6.47a2.78 2.78 0 0 0-1.94 1.95A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.4 19.53C5.12 20 12 20 12 20s6.88 0 8.6-.47a2.78 2.78 0 0 0 1.94-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Explore column -->
+      <div class="footer-col">
+        <h3 class="footer-col-title">Explore</h3>
+        <!-- CHANGE THIS: update links to match real pages -->
+        <ul>
+          <li><a href="#exhibitions">All Exhibitions</a></li>
+          <li><a href="#experience">Experience</a></li>
+          <li><a href="#tickets">Ticket Prices</a></li>
+          <li><a href="#about">Our Story</a></li>
+          <li><a href="#visit">Visit Us</a></li>
+        </ul>
+      </div>
+
+      <!-- Visit column -->
+      <div class="footer-col">
+        <h3 class="footer-col-title">Visit</h3>
+        <!-- CHANGE THIS: update links -->
+        <ul>
+          <li><a href="#">Group Bookings</a></li>
+          <li><a href="#">School Programs</a></li>
+          <li><a href="#">Private Events</a></li>
+          <li><a href="#">Accessibility</a></li>
+          <li><a href="#">Gift Cards</a></li>
+          <li><a href="#">FAQ</a></li>
+        </ul>
+      </div>
+
+      <!-- Contact / address column -->
+      <div class="footer-col">
+        <h3 class="footer-col-title">Contact Us</h3>
+        <!-- CHANGE THIS: update contact details -->
+        <div class="footer-contact-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <p>123 Illusion Avenue<br>New York, NY 10001</p>
+        </div>
+        <div class="footer-contact-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <p>+1 (212) 555-0180</p>
+        </div>
+        <div class="footer-contact-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <p>hello@theillusionmuseum.com</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Footer bottom bar -->
+    <div class="footer-bottom">
+      <!-- CHANGE THIS: update copyright year and name -->
+      <p class="footer-copy">
+        &copy; 2025 The Illusion Museum. All rights reserved.
+        Site by <a href="#">Studio Mystic</a>.
+      </p>
+      <nav class="footer-legal" aria-label="Legal links">
+        <!-- CHANGE THIS: link to real policy pages -->
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Use</a>
+        <a href="#">Cookie Settings</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- ===== SCROLL TO TOP BUTTON ===== -->
+  <button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Scroll to top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
+  <!-- ======================================================
+       JAVASCRIPT — navbar scroll behavior, mobile menu, scroll-top
+  ====================================================== -->
+  <script>
+    /* ===== Navbar: add .scrolled class after scrolling 60px ===== */
+    const navbar = document.getElementById('navbar');
+    const scrollTopBtn = document.getElementById('scrollTop');
+
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      // darken navbar on scroll
+      navbar.classList.toggle('scrolled', y > 60);
+      // show scroll-to-top button
+      scrollTopBtn.classList.toggle('visible', y > 500);
+    }, { passive: true });
+
+    /* ===== Mobile menu toggle ===== */
+    const mobileMenu = document.getElementById('mobileMenu');
+    const hamburger  = document.getElementById('hamburger');
+    let menuOpen = false;
+
+    function toggleMenu() {
+      menuOpen = !menuOpen;
+      mobileMenu.classList.toggle('open', menuOpen);
+      // animate hamburger to X
+      const spans = hamburger.querySelectorAll('span');
+      if (menuOpen) {
+        spans[0].style.transform = 'rotate(45deg) translate(5px, 5px)';
+        spans[1].style.opacity  = '0';
+        spans[2].style.transform = 'rotate(-45deg) translate(5px,-5px)';
+      } else {
+        spans.forEach(s => { s.style.transform = ''; s.style.opacity = ''; });
+      }
+    }
+
+    /* ===== Newsletter form feedback ===== */
+    function handleNewsletter(e) {
+      e.preventDefault();
+      const btn = e.target.querySelector('button');
+      btn.textContent = 'Thank you!';
+      btn.style.background = '#1a6fd4';
+      setTimeout(() => {
+        btn.textContent = 'Subscribe';
+        btn.style.background = '';
+        e.target.reset();
+      }, 3000);
+    }
+
+    /* ===== Scroll-triggered fade-in for sections ===== */
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    /* Apply to exhibit cards and experience blocks */
+    document.querySelectorAll('.exhibit-card, .experience-block, .ticket-card, .visit-block').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(24px)';
+      el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+      observer.observe(el);
+    });
+  </script>
+
+</body>
+</html>
